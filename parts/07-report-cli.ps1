@@ -685,6 +685,7 @@ function Show-YWUsage {
     Write-Host ''
     Write-Host '  FORMATS' -ForegroundColor Yellow
     Write-Host '    Console (default), TXT, HTML, JSON, CSV'
+    Write-Host '    With -o the format picks the file type; without -o a structured format goes to stdout.'
     Write-Host ''
     Write-Host '  NOTES' -ForegroundColor Yellow
     Write-Host '    * No exploitation, no privilege elevation, no files written to the host.'
@@ -711,7 +712,7 @@ function Invoke-YWCommandLine {
         [switch]$Extended,
         [switch]$Quiet,
         [switch]$ListChecks,
-        [switch]$Help
+        [Alias('h')][switch]$Help
     )
 
     if ($Help) { Show-YWBanner; Show-YWUsage; return }

@@ -107,7 +107,7 @@ rights, no internet access. `-f`/`-o` are short for `-Format`/`-Output`.
 
 | Parameter | Alias | Description |
 |---|---|---|
-| `-Check <list>` | | Checks to run: exact function name, substring (`Unquoted`), or a category name. Comma- or space-separated, repeatable. Without `-Check` the whole catalog runs. |
+| `-Check <list>` | | Checks to run: exact function name, substring (`Unquoted`), or a category name. Comma-separated (`-Check A,B,C`); from a dot-sourced session an array works too. Without `-Check` the whole catalog runs. |
 | `-Format <name>` | `-f` | `Console` (default), `TXT`, `HTML`, `JSON`, `CSV`. With `-Output` it picks the file format; without `-Output` a non-console format is rendered on stdout, so `-f JSON | Out-File r.json` works. |
 | `-Output <path>` | `-o` | Write one report for the whole run to this file instead of streaming. Relative paths resolve against the current directory. |
 | `-Categories <list>` | | Restrict the run to these categories. Also applies to an explicit `-Check` selection. |
@@ -142,7 +142,7 @@ Get-YWPotatoVectors -f JSON -o .\potato.json
 | Helper | Purpose |
 |---|---|
 | `New-YWResult` | Build a finding object with the standard schema |
-| `Get-YWRegistryAccess` / `Test-YWPathWritable` / `Test-YWWritable` | ACL helpers used by the checks |
+| `Get-YWRegistryAccess` / `Test-YWPathWritable` | ACL helpers used by the checks |
 | `Test-YWIsAdmin` / `Test-YWIsCurrentUserPrincipal` | Token helpers (the second matches bare user, `DOMAIN\user`, SID or RID suffix and excludes SYSTEM/service accounts) |
 | `Get-YWSelectedChecks` | Resolve a category/exclude selection into catalog entries |
 | `Show-YWSummary` | Re-print the status/severity summary for a result set |
@@ -250,8 +250,8 @@ reported).
 - **Vulnerable** — reserved for unambiguous, no-prerequisite escalation paths;
   on hardened lab hosts it is usually 0.
 
-On a stock non-elevated Windows 10/11 host expect roughly 5–10 minutes for the
-first `-Extended` run and a few hundred findings, most of them `Info`.
+On a stock non-elevated Windows 10/11 host expect a full run to take a couple of
+minutes and to produce a few hundred findings, most of them `Info`.
 
 ---
 
