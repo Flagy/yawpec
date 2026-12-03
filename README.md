@@ -196,28 +196,213 @@ pasting into notes or a terminal log.
 
 ## Check catalog
 
-`-ListChecks` prints the authoritative list. 110 checks in 13 categories:
+`-ListChecks` prints the authoritative list; the catalog holds **110 checks in 13 categories**.
 
-| Category | Checks | What it covers |
-|---|---:|---|
-| Context | 3 | whoami, token privileges, integrity level / elevation |
-| System Info | 9 | OS build and patch level, kernel exploit leads, environment secrets, drives, PowerShell history/transcripts/logging, WinINET proxy |
-| Security Controls | 12 | Defender, AppLocker, UAC, audit policy, WEF, LAPS, WDigest, LSA protection, Credential Guard, cached logons, AlwaysInstallElevated, Sysmon/EDR |
-| WSUS | 2 | WSUS server config and local update policy indicators |
-| Users & Groups | 7 | local users/groups, privileged group membership, logged-on users, home folder ACLs, password policy, clipboard |
-| Running Processes | 5 | process inventory, writable binaries, insecure GUI apps, command-line secrets, accessible system processes |
-| Services | 8 | unquoted paths, modifiable binaries, service permissions, registry permissions, recovery actions, ServiceDll hijacking, third-party vectors, driver inventory |
-| Scheduled Tasks | 5 | task review, modifiable registry autoruns, startup folders, logon scripts, tasks running scripts from writable paths |
-| Applications | 4 | installed apps, vulnerable versions, writable application directories, node_modules in PATH |
-| PATH / DLL | 5 | writable PATH directories, COM hijacking, AppInit_DLLs, Image File Execution Options, TAPI providers |
-| Network | 8 | shares, interfaces, listening ports, routes, ARP, hosts file, firewall rules, WSL |
-| Windows Credentials | 29 | Winlogon/autologon, unattend and sysprep files, SAM/SYSTEM backups, PuTTY sessions and host keys, SSH keys, cloud CLI credentials, McAfee SiteList, cached GPP passwords, IIS config, OpenVPN, password files, recycle bin, registry secrets, browser stores, StickyNotes, recent commands, RDP connections, PowerShell credential files, appcmd, SCCM, WiFi profiles, DPAPI artifacts, Credential Manager, log/config file secrets, FileZilla, SSP providers |
-| Misc Escalation | 13 | integrity levels, alternate data streams, named pipes, leaked handles, UAC bypass artifacts, Potato vectors, KrbRelayUp indicators, Veeam, modifiable registry keys, writable system directories, PATH environment hijack, RDP configuration, WDAC policy, remote management surfaces, driver signature enforcement |
+| # | Category | Checks |
+|---:|---|---:|
+| 1 | Context | 3 |
+| 2 | System Info | 9 |
+| 3 | Security Controls | 12 |
+| 4 | WSUS | 2 |
+| 5 | Users & Groups | 7 |
+| 6 | Running Processes | 5 |
+| 7 | Services | 8 |
+| 8 | Scheduled Tasks | 5 |
+| 9 | Applications | 4 |
+| 10 | PATH / DLL | 5 |
+| 11 | Network | 8 |
+| 12 | Windows Credentials | 29 |
+| 13 | Misc Escalation | 13 |
 
-Checks are read-only by construction; the few that inspect potentially
-sensitive files only test **existence and ACLs**, they do not dump content
-(large or sensitive files are read up to a bounded header and only patterns are
-reported).
+Each category is listed below with every check it contains. Category names are
+usable anywhere a check name is: `-Categories 'Windows Credentials'`,
+`-Exclude Services`, `-Check Network`.
+
+### 1. Context (3 checks)
+
+| Check | What it looks for |
+|---|---|
+| `Get-YWContext` | Current user, groups, integrity level and elevation state |
+| `Get-YWTokenPrivileges` | Assigned token privileges and their escalation impact |
+| `Get-YWIntegrityLevels` | Mandatory integrity level and elevation state of the token |
+
+### 2. System Info (9 checks)
+
+| Check | What it looks for |
+|---|---|
+| `Get-YWSystemInfo` | OS build, hardware and computer role |
+| `Get-YWPatchInfo` | Installed hotfixes / patch level |
+| `Get-YWExploitSuggestions` | Kernel exploit leads for the detected build (unverified) |
+| `Get-YWEnvironment` | Environment variables that leak credentials or paths |
+| `Get-YWDrives` | Volumes, filesystems and free space |
+| `Get-YWPowerShellHistory` | PSReadline ConsoleHost_history.txt |
+| `Get-YWPowerShellTranscripts` | PowerShell transcription logs |
+| `Get-YWPowerShellLogging` | PowerShell script block / module logging policy |
+| `Get-YWInternetSettings` | WinINET proxy and auto-configuration settings |
+
+### 3. Security Controls (12 checks)
+
+| Check | What it looks for |
+|---|---|
+| `Get-YWDefenderStatus` | Defender / AV state and exclusions |
+| `Get-YWAppLockerPolicy` | AppLocker rules and enforcement |
+| `Get-YWUacConfiguration` | UAC policy knobs |
+| `Get-YWAuditPolicy` | Audit policy (detection surface) |
+| `Get-YWWefConfiguration` | Windows Event Forwarding subscriptions |
+| `Get-YWLapsConfiguration` | LAPS presence and readability |
+| `Get-YWWdigest` | WDigest UseLogonCredential |
+| `Get-YWLsaProtection` | RunAsPPL / LSA protection |
+| `Get-YWCredentialGuard` | Credential Guard / Device Guard state |
+| `Get-YWCachedLogonsCount` | Cached domain logon credential count |
+| `Get-YWAlwaysInstallElevated` | AlwaysInstallElevated MSI policy |
+| `Get-YWSysmonAndEdr` | Sysmon driver/configuration and AMSI providers |
+
+### 4. WSUS (2 checks)
+
+| Check | What it looks for |
+|---|---|
+| `Get-YWWSUSConfiguration` | WSUS server and policy (HTTP update hijack lead) |
+| `Get-YWWSUSLocalIndicators` | Local WSUS artefacts and update caches |
+
+### 5. Users & Groups (7 checks)
+
+| Check | What it looks for |
+|---|---|
+| `Get-YWLocalUsers` | Local accounts, flags and last logon |
+| `Get-YWLocalGroups` | Local groups and membership |
+| `Get-YWPrivilegedGroupMembership` | Membership of privileged groups |
+| `Get-YWLoggedOnUsers` | Interactive / RDP / network sessions |
+| `Get-YWHomeFolders` | Other users home directories readable |
+| `Get-YWPasswordPolicy` | Local password and lockout policy |
+| `Get-YWClipboard` | Clipboard contents of the current session |
+
+### 6. Running Processes (5 checks)
+
+| Check | What it looks for |
+|---|---|
+| `Get-YWRunningProcesses` | Process inventory with owners |
+| `Get-YWModifiableProcessBinaries` | Running binaries in writable locations |
+| `Get-YWInsecureGuiApplications` | GUI apps running at higher integrity |
+| `Get-YWProcessCommandLineSecrets` | Command lines with credentials |
+| `Get-YWAccessibleSystemProcesses` | Privileged processes reachable with our rights |
+
+### 7. Services (8 checks)
+
+| Check | What it looks for |
+|---|---|
+| `Get-YWModifiableServices` | Service binaries/ACLs writable by this user |
+| `Get-YWUnquotedServicePaths` | Unquoted service paths with writable prefixes |
+| `Get-YWServicePermissions` | Service security descriptors granting control |
+| `Get-YWServiceRegistryPermissions` | Service registry key ACLs |
+| `Get-YWServiceRecoveryActions` | Recovery actions pointing at replaceable binaries |
+| `Get-YWServiceDllHijacking` | Svchost ServiceDll paths that can be hijacked |
+| `Get-YWThirdPartyServiceVectors` | Known third-party service escalation vectors |
+| `Get-YWDriverInventory` | Kernel drivers and their paths |
+
+### 8. Scheduled Tasks (5 checks)
+
+| Check | What it looks for |
+|---|---|
+| `Get-YWScheduledTasks` | Tasks with writable binaries/arguments or privileged context |
+| `Get-YWModifiableRegistryAutoruns` | Autorun registry keys writable by this user |
+| `Get-YWStartupFolders` | Startup folders writable by this user |
+| `Get-YWLogonScripts` | Logon scripts, UserInit and IFEO hijack leads |
+| `Get-YWTaskScriptTargets` | Tasks running scripts from writable locations |
+
+### 9. Applications (4 checks)
+
+| Check | What it looks for |
+|---|---|
+| `Get-YWInstalledApplications` | Installed software inventory |
+| `Get-YWVulnerableApplicationVersions` | Known-vulnerable application versions |
+| `Get-YWWritableApplicationDirectories` | Application directories writable by this user |
+| `Get-YWNodeModulesPath` | Node.js module resolution hijack leads |
+
+### 10. PATH / DLL (5 checks)
+
+| Check | What it looks for |
+|---|---|
+| `Get-YWPathWritableDirectories` | Writable directories in PATH and app trees |
+| `Get-YWComHijacking` | COM hijacking via user-hive CLSID keys |
+| `Get-YWAppInitDlls` | AppInit_DLLs entries and their ACLs |
+| `Get-YWImageFileExecutionOptions` | IFEO debugger and VerifierDlls hijack leads |
+| `Get-YWTapiProviders` | Telephony (tapsrv) provider DLLs |
+
+### 11. Network (8 checks)
+
+| Check | What it looks for |
+|---|---|
+| `Get-YWNetworkShares` | SMB shares and permissions |
+| `Get-YWNetworkInterfaces` | Interfaces, gateways and DNS |
+| `Get-YWListeningPorts` | Listening TCP/UDP ports and owners |
+| `Get-YWRoutingTable` | Routing table |
+| `Get-YWArpTable` | ARP neighbours |
+| `Get-YWHostsFile` | Hosts file entries |
+| `Get-YWFirewallRules` | Firewall profile state and rules |
+| `Get-YWWslConfiguration` | WSL distribution and filesystem access |
+
+### 12. Windows Credentials (29 checks)
+
+| Check | What it looks for |
+|---|---|
+| `Get-YWWinlogonCredentials` | Autologon credentials |
+| `Get-YWUnattendedInstallFiles` | Unattend/Sysprep files with credentials |
+| `Get-YWSamSystemBackups` | SAM/SYSTEM/SECURITY hive copies |
+| `Get-YWPuttySessions` | PuTTY saved sessions |
+| `Get-YWPuttyHostKeys` | PuTTY cached host keys |
+| `Get-YWSSHKeys` | SSH private keys and authorized_keys |
+| `Get-YWCloudCredentials` | Cloud CLI credential files and env vars |
+| `Get-YWMcAfeeSiteList` | McAfee Agent SiteList.xml |
+| `Get-YWCachedGppPasswords` | Group Policy Preferences cpassword |
+| `Get-YWIisConfiguration` | IIS config files and web root writability |
+| `Get-YWOpenVpnConfig` | OpenVPN profiles and keys |
+| `Get-YWPasswordFiles` | Files named like credential stores |
+| `Get-YWRecycleBin` | Readable recycle bin contents |
+| `Get-YWRegistrySecrets` | Registry values that look like credentials |
+| `Get-YWBrowserCredentialStores` | Browser login/cookie databases |
+| `Get-YWStickyNotes` | Sticky Notes database |
+| `Get-YWRecentlyRunCommands` | RunMRU and typed paths |
+| `Get-YWSavedRdpConnections` | Saved RDP targets and .rdp files |
+| `Get-YWPowerShellCredentialFiles` | Scripts holding PSCredential objects |
+| `Get-YWAppCmdConfiguration` | appcmd / IIS administration artifacts |
+| `Get-YWSccmScClient` | SCCM client artifacts and logs |
+| `Get-YWWifiProfiles` | Wi-Fi PSK recovery via netsh |
+| `Get-YWDPAPIArtifacts` | DPAPI master keys and blobs |
+| `Get-YWCredentialManager` | Credential Manager entries |
+| `Get-YWLogFileSecrets` | Log files with credential strings |
+| `Get-YWConfigFileSecrets` | Config files with credential strings |
+| `Get-YWFileZillaCredentials` | FileZilla stored credentials |
+| `Get-YWSspProviders` | Security Support Providers loaded by lsass |
+| `Get-YWAlternateDataStreams` | Alternate data streams in drop folders |
+
+`Get-YWStickyNotes` is the Sticky Notes item of the HackTricks checklist: it
+locates `plum.sqlite` / `plum.sqlite-wal` under
+`%LOCALAPPDATA%\Packages\Microsoft.MicrosoftStickyNotes_*\LocalState\` in every
+reachable profile and reports the ones this user can read — the database behind
+Sticky Notes, where users routinely park passwords. Content is never dumped; the
+check reports path, size and readability only.
+
+### 13. Misc Escalation (13 checks)
+
+| Check | What it looks for |
+|---|---|
+| `Get-YWNamedPipes` | Writable named pipes and privileged pipe endpoints |
+| `Get-YWLeakedHandlers` | Privileged processes with duplicate-handle access |
+| `Get-YWUacBypassArtifacts` | Auto-elevation hijack keys and UAC state |
+| `Get-YWPotatoVectors` | Impersonation privileges, spooler and Point and Print |
+| `Get-YWKrbRelayUpIndicators` | KrbRelayUp preconditions on domain-joined hosts |
+| `Get-YWVeeamIndicators` | Veeam Backup components and directories |
+| `Get-YWModifiableRegistryKeys` | Sensitive HKLM keys writable by this user |
+| `Get-YWWritableSystemDirectories` | Writable system and Program Files directories |
+| `Get-YWPathEnvironmentHijack` | PATH entries writable or creatable by this user |
+| `Get-YWRdpConfiguration` | RDP listener configuration and sessions |
+| `Get-YWWdacPolicy` | WDAC / code integrity policies |
+| `Get-YWRemoteManagementSurfaces` | WinRM, SSH and remote management surfaces |
+| `Get-YWDriverSignatureEnforcement` | Test signing, integrity checks and HVCI state |
+
+Checks are read-only by construction; the few that inspect potentially sensitive
+files only test **existence and ACLs**, they do not dump content (large or
+sensitive files are read up to a bounded header and only patterns are reported).
 
 ---
 
