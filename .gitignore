@@ -1,0 +1,4 @@
+*.json
+*.html
+!tests/**
+__pycache__/
